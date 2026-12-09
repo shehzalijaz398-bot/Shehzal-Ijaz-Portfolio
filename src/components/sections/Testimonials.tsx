@@ -25,20 +25,11 @@ import { SILK_EASE } from "@/components/common/MotionPrimitives";
 import { PurposeAnchor } from "@/components/ui/purpose-button";
 
 export const Testimonials: React.FC = () => {
-  const hideDrafts =
-    process.env.NODE_ENV === "production" &&
-    process.env.NEXT_PUBLIC_SHOW_DRAFT_TESTIMONIALS !== "true";
-
-  const visibleTestimonials = testimonials.filter(
-    (item) => item.status === "approved" || !hideDrafts
-  );
-
-  // Never expose unapproved/draft reviews publicly in production
-  if (visibleTestimonials.length === 0) {
+  if (testimonials.length === 0) {
     return null;
   }
 
-  return <TestimonialsStage visibleTestimonials={visibleTestimonials} />;
+  return <TestimonialsStage visibleTestimonials={testimonials} />;
 };
 
 interface TestimonialsStageProps {
@@ -332,13 +323,10 @@ const TestimonialShowcaseCard: React.FC<TestimonialShowcaseCardProps> = ({
 
           {/* Draft / Pending Client Approval Banner */}
           {isDraft && (
-            <div className="relative z-10 mb-6 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-amber-500/35 bg-amber-500/10 px-3.5 py-2.5 text-xs">
+            <div className="relative z-10 mb-6 flex items-center gap-2 rounded-2xl border border-amber-500/35 bg-amber-500/10 px-3.5 py-2.5 text-xs">
               <span className="inline-flex items-center gap-2 font-mono font-bold uppercase tracking-[0.13em] text-amber-500">
                 <Clock3 size={13} className="shrink-0" aria-hidden="true" />
                 Draft · Pending Client Approval
-              </span>
-              <span className="text-[10px] font-mono text-[var(--text-muted)]">
-                Hidden in production
               </span>
             </div>
           )}
