@@ -88,8 +88,9 @@ Copy `.env.example` to `.env.local` if you want to override the default canonica
 cp .env.example .env.local
 ```
 
-Available variable:
+Available variables:
 - `NEXT_PUBLIC_SITE_URL` — Public URL used for canonical links, OpenGraph tags, `sitemap.xml`, `robots.txt`, and Schema.org JSON-LD (defaults to `https://shehzalijaz.dev`).
+- `NEXT_PUBLIC_FORMSPREE_ENDPOINT` — Formspree submission URL for `Shehzal Portfolio Contact Form` (defaults to `https://formspree.io/f/mgayoeew`).
 
 ### 3. Run Development Server
 
@@ -120,5 +121,6 @@ npm run start
      - **Publish directory:** `.next`
      - **Node version:** `20`
      - **Plugin:** `@netlify/plugin-nextjs` (Netlify Next.js Runtime)
-3. **Set Production Environment Variable on Netlify:**
+3. **Set Production Environment Variables on Netlify:**
    - Add `NEXT_PUBLIC_SITE_URL` in **Site configuration -> Environment variables** with your live Netlify domain or custom domain (for accurate canonical tags, OpenGraph metadata, and `sitemap.xml`).
+   - Add `NEXT_PUBLIC_FORMSPREE_ENDPOINT` set to `https://formspree.io/f/mgayoeew` (the contact form also falls back cleanly to this endpoint).

@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { motion } from "framer-motion";
-import { AlertCircle, CheckCircle2, Mail, RotateCcw } from "lucide-react";
+import { AlertCircle, CheckCircle2, Loader2, Mail, RotateCcw } from "lucide-react";
 import { WhatsappIcon } from "@/components/common/Icons";
 import { contactInfo } from "@/data/portfolio";
 import { usePrefersReducedMotion } from "@/hooks/use-media-query";
@@ -35,6 +35,9 @@ interface FormErrors {
 }
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const FORMSPREE_ENDPOINT =
+  process.env.NEXT_PUBLIC_FORMSPREE_ENDPOINT || "https://formspree.io/f/mgayoeew";
+const FORMSPREE_FORM_NAME = "Shehzal Portfolio Contact Form";
 
 export const ProjectInquiryForm: React.FC = () => {
   const prefersReducedMotion = usePrefersReducedMotion();
@@ -45,8 +48,11 @@ export const ProjectInquiryForm: React.FC = () => {
     budget: "",
     description: "",
   });
+  const [honeypot, setHoneypot] = useState("");
   const [errors, setErrors] = useState<FormErrors>({});
-  const [prepared, setPrepared] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [submittedData, setSubmittedData] = useState<FormValues | null>(null);
 
   const validate = (data: FormValues): FormErrors => {
     const next: FormErrors = {};
@@ -68,6 +74,9 @@ export const ProjectInquiryForm: React.FC = () => {
   const handleChange = <K extends keyof FormValues>(field: K, value: FormValues[K]) => {
     const updated = { ...values, [field]: value };
     setValues(updated);
+    if (submitError) {
+      setSubmitError(null);
+    }
     if (field in errors && errors[field as keyof FormErrors]) {
       const nextErrors = validate(updated);
       setErrors((prev) => ({
@@ -103,20 +112,85 @@ export const ProjectInquiryForm: React.FC = () => {
     return `${contactInfo.whatsappUrl}?text=${encodeURIComponent(text)}`;
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSubmitting) return;
+
+    // Silent trap if hidden honeypot field is filled by an automated bot
+    if (honeypot.trim().length > 0) {
+      return;
+    }
+
     const validationErrors = validate(values);
     if (Object.keys(validationErrors).length > 0) {
       setErrors(validationErrors);
+      setSubmitError(null);
       return;
     }
-    setErrors({});
-    setPrepared(true);
 
-    // Trigger genuine email client draft since no server backend is attached
-    const mailto = buildMailtoHref(values);
-    if (typeof window !== "undefined") {
-      window.location.href = mailto;
+    setErrors({});
+    setSubmitError(null);
+    setIsSubmitting(true);
+
+    const trimmedValues: FormValues = {
+      name: values.name.trim(),
+      email: values.email.trim(),
+      projectType: values.projectType,
+      budget: values.budget.trim(),
+      description: values.description.trim(),
+    };
+
+    const subjectLine = `Project Inquiry: ${trimmedValues.projectType || "Development"} — ${trimmedValues.name}`;
+
+    try {
+      const response = await fetch(FORMSPREE_ENDPOINT, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify({
+          name: trimmedValues.name,
+          email: trimmedValues.email,
+          _replyto: trimmedValues.email,
+          _subject: subjectLine,
+          subject: subjectLine,
+          projectType: trimmedValues.projectType,
+          budget: trimmedValues.budget || "Not specified",
+          message: trimmedValues.description,
+          formName: FORMSPREE_FORM_NAME,
+          _gotcha: honeypot,
+        }),
+      });
+
+      const data = (await response.json().catch(() => null)) as
+        | { ok?: boolean; error?: string; errors?: Array<{ message?: string }> }
+        | null;
+
+      if (!response.ok) {
+        const apiMessage =
+          data?.errors?.map((item) => item.message).filter(Boolean).join(" ") ||
+          data?.error ||
+          "Unable to deliver your inquiry right now. Please try again or reach out directly via email or WhatsApp.";
+        setSubmitError(apiMessage);
+        return;
+      }
+
+      // Reset inputs only after Formspree confirms successful submission
+      setSubmittedData(trimmedValues);
+      setValues({
+        name: "",
+        email: "",
+        projectType: "",
+        budget: "",
+        description: "",
+      });
+    } catch {
+      setSubmitError(
+        "Network error while sending your inquiry. Please check your connection and try again, or contact directly via email or WhatsApp."
+      );
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -128,12 +202,15 @@ export const ProjectInquiryForm: React.FC = () => {
       budget: "",
       description: "",
     });
+    setHoneypot("");
     setErrors({});
-    setPrepared(false);
+    setSubmitError(null);
+    setSubmittedData(null);
   };
 
-  const mailtoHref = buildMailtoHref(values);
-  const whatsappHref = buildWhatsappHref(values);
+  const previewSource = submittedData ?? values;
+  const mailtoHref = buildMailtoHref(previewSource);
+  const whatsappHref = buildWhatsappHref(previewSource);
 
   return (
     <div className="relative overflow-hidden rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/90 p-6 sm:p-9 backdrop-blur-2xl shadow-[0_22px_65px_-20px_rgba(23,20,18,0.18)] dark:shadow-[0_28px_80px_rgba(0,0,0,0.58)]">
@@ -153,11 +230,11 @@ export const ProjectInquiryForm: React.FC = () => {
           </h3>
         </div>
         <span className="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-1 font-mono text-[10px] uppercase tracking-[0.15em] text-[var(--text-muted)]">
-          Direct Mailto &amp; WhatsApp Draft
+          Direct Formspree Delivery
         </span>
       </div>
 
-      {prepared ? (
+      {submittedData ? (
         <motion.div
           initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, scale: 0.98 }}
           animate={{ opacity: 1, scale: 1 }}
@@ -169,10 +246,10 @@ export const ProjectInquiryForm: React.FC = () => {
 
           <div className="space-y-2 max-w-md">
             <h4 className="text-xl sm:text-2xl font-bold tracking-tight text-[var(--text-primary)]">
-              Inquiry Draft Ready
+              Inquiry Sent Successfully
             </h4>
             <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
-              Thank you, <strong className="text-[var(--text-primary)]">{values.name}</strong>. Because this portfolio does not use an automated backend mail server, your email app was opened with your pre-filled inquiry. Use the buttons below to launch it anytime or send directly on WhatsApp.
+              Thank you, <strong className="text-[var(--text-primary)]">{submittedData.name}</strong>. Your inquiry has been sent to Shehzal Ijaz via Formspree. You can also follow up directly via email or WhatsApp below.
             </p>
           </div>
 
@@ -201,22 +278,38 @@ export const ProjectInquiryForm: React.FC = () => {
               className="inline-flex items-center gap-2 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-5 py-3 text-xs font-semibold uppercase tracking-wider text-[var(--text-primary)] transition-colors hover:border-[var(--border-strong)]"
             >
               <RotateCcw size={13} />
-              <span>Edit Inquiry</span>
+              <span>Send Another Inquiry</span>
             </button>
           </div>
         </motion.div>
       ) : (
         <form onSubmit={handleSubmit} noValidate className="space-y-5">
+          {/* Honeypot anti-spam trap (Formspree _gotcha) */}
+          <div className="sr-only" aria-hidden="true">
+            <label htmlFor="inquiry-gotcha">Leave this field empty</label>
+            <input
+              id="inquiry-gotcha"
+              name="_gotcha"
+              type="text"
+              tabIndex={-1}
+              autoComplete="off"
+              value={honeypot}
+              onChange={(e) => setHoneypot(e.target.value)}
+            />
+          </div>
           {/* Name & Email Row with Floating Labels */}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
               <div className="relative">
                 <input
                   id="inquiry-name"
+                  name="name"
                   type="text"
+                  autoComplete="name"
                   placeholder=" "
                   value={values.name}
                   onChange={(e) => handleChange("name", e.target.value)}
+                  disabled={isSubmitting}
                   aria-invalid={!!errors.name}
                   className={`peer w-full rounded-2xl border bg-[var(--bg-input)] px-4 pb-3 pt-6 text-sm text-[var(--text-primary)] placeholder-transparent transition-all focus:outline-none focus:ring-2 ${
                     errors.name
@@ -243,10 +336,13 @@ export const ProjectInquiryForm: React.FC = () => {
               <div className="relative">
                 <input
                   id="inquiry-email"
+                  name="email"
                   type="email"
+                  autoComplete="email"
                   placeholder=" "
                   value={values.email}
                   onChange={(e) => handleChange("email", e.target.value)}
+                  disabled={isSubmitting}
                   aria-invalid={!!errors.email}
                   className={`peer w-full rounded-2xl border bg-[var(--bg-input)] px-4 pb-3 pt-6 text-sm text-[var(--text-primary)] placeholder-transparent transition-all focus:outline-none focus:ring-2 ${
                     errors.email
@@ -276,8 +372,10 @@ export const ProjectInquiryForm: React.FC = () => {
               <div className="relative">
                 <select
                   id="inquiry-project-type"
+                  name="projectType"
                   value={values.projectType}
                   onChange={(e) => handleChange("projectType", e.target.value as ProjectType | "")}
+                  disabled={isSubmitting}
                   aria-invalid={!!errors.projectType}
                   className={`w-full appearance-none rounded-2xl border bg-[var(--bg-input)] px-4 pb-3 pt-6 text-sm text-[var(--text-primary)] transition-all focus:outline-none focus:ring-2 ${
                     errors.projectType
@@ -310,10 +408,12 @@ export const ProjectInquiryForm: React.FC = () => {
             <div className="relative">
               <input
                 id="inquiry-budget"
+                name="budget"
                 type="text"
                 placeholder=" "
                 value={values.budget}
                 onChange={(e) => handleChange("budget", e.target.value)}
+                disabled={isSubmitting}
                 className="peer w-full rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-input)] px-4 pb-3 pt-6 text-sm text-[var(--text-primary)] placeholder-transparent transition-all focus:border-[var(--accent-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/20"
               />
               <label
@@ -330,10 +430,12 @@ export const ProjectInquiryForm: React.FC = () => {
             <div className="relative">
               <textarea
                 id="inquiry-description"
+                name="message"
                 rows={4}
                 placeholder=" "
                 value={values.description}
                 onChange={(e) => handleChange("description", e.target.value)}
+                disabled={isSubmitting}
                 aria-invalid={!!errors.description}
                 className={`peer w-full resize-none rounded-2xl border bg-[var(--bg-input)] px-4 pb-3 pt-6 text-sm text-[var(--text-primary)] placeholder-transparent transition-all focus:outline-none focus:ring-2 ${
                   errors.description
@@ -356,18 +458,40 @@ export const ProjectInquiryForm: React.FC = () => {
             )}
           </div>
 
-          <div className="flex flex-col gap-3 pt-1 sm:flex-row sm:items-center sm:justify-between">
-            <PurposeIconTrigger
-              type="submit"
-              purpose="send"
-              iconSize={15}
-              className="inline-flex flex-row-reverse items-center justify-center gap-2.5 rounded-full bg-[var(--accent-primary)] px-7 py-3.5 text-xs font-semibold uppercase tracking-wider text-white shadow-[0_10px_28px_rgba(232,93,42,0.28)] transition-all duration-300 hover:scale-[1.02] hover:-translate-y-0.5 hover:bg-[var(--accent-secondary)] hover:shadow-[0_14px_34px_rgba(232,93,42,0.42)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)] cursor-pointer"
+          {submitError && (
+            <div
+              role="alert"
+              className="flex items-start gap-2.5 rounded-2xl border border-red-500/35 bg-red-500/10 px-4 py-3 text-xs text-red-500"
             >
-              <span>Prepare Inquiry Draft</span>
-            </PurposeIconTrigger>
+              <AlertCircle size={15} className="mt-0.5 shrink-0" />
+              <span>{submitError}</span>
+            </div>
+          )}
+
+          <div className="flex flex-col gap-3 pt-1 sm:flex-row sm:items-center sm:justify-between">
+            {isSubmitting ? (
+              <button
+                type="submit"
+                disabled
+                aria-busy="true"
+                className="inline-flex items-center justify-center gap-2.5 rounded-full bg-[var(--accent-primary)] px-7 py-3.5 text-xs font-semibold uppercase tracking-wider text-white opacity-80 shadow-[0_10px_28px_rgba(232,93,42,0.28)] cursor-not-allowed"
+              >
+                <Loader2 size={15} className="animate-spin" />
+                <span>Sending Inquiry...</span>
+              </button>
+            ) : (
+              <PurposeIconTrigger
+                type="submit"
+                purpose="send"
+                iconSize={15}
+                className="inline-flex flex-row-reverse items-center justify-center gap-2.5 rounded-full bg-[var(--accent-primary)] px-7 py-3.5 text-xs font-semibold uppercase tracking-wider text-white shadow-[0_10px_28px_rgba(232,93,42,0.28)] transition-all duration-300 hover:scale-[1.02] hover:-translate-y-0.5 hover:bg-[var(--accent-secondary)] hover:shadow-[0_14px_34px_rgba(232,93,42,0.42)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)] cursor-pointer"
+              >
+                <span>Send Inquiry</span>
+              </PurposeIconTrigger>
+            )}
 
             <span className="text-[11px] font-mono text-[var(--text-muted)]">
-              Opens your default email client with pre-filled details.
+              Sent securely to {contactInfo.email} via Formspree.
             </span>
           </div>
         </form>
