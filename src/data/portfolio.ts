@@ -7,6 +7,7 @@ import {
   ExperienceItem,
   EducationItem,
   InternshipOfferItem,
+  TestimonialItem,
   ContactInfo,
 } from "@/types";
 
@@ -554,6 +555,29 @@ export const projects: ProjectItem[] = [
     isFullPageCapture: true,
   },
   {
+    id: "seeno-wares",
+    title: "SEENO WARES — Modern Fashion & Lifestyle Storefront",
+    category: "Fashion & E-commerce UI",
+    tagline: "Editorial shopping-street storefront featuring curated collections across Men, Women, Kids, Shoes, and Accessories.",
+    description:
+      "A modern fashion and lifestyle e-commerce storefront designed for Pakistan featuring an interactive 3-slide hero slider, search/account/wishlist/bag controls, 5-category discovery showcases (Men, Women, Kids, Shoes, Accessories), New & Noteworthy arrivals, The Men Edit & The Women Edit campaigns, store management portal links, and THE SEENO LETTER newsletter.",
+    featured: true,
+    year: "2026",
+    role: "Full Stack & E-commerce UI Developer",
+    technologies: ["HTML5", "CSS3", "JavaScript", "AI Coding Tools"],
+    liveUrl: "https://seeno-wares-shopping-street.lovable.app/",
+    image: "/images/projects/seeno-wares.jpg",
+    fullImage: "/images/projects/seeno-wares-full.jpg",
+    video: "/videos/projects/seeno-wares.webm",
+    features: [
+      "Editorial 3-slide seasonal campaign hero slider with search, account, wishlist & bag actions",
+      "Five-category discovery grid spanning Men, Women, Kids, Shoes & Accessories collections",
+      "Curated The Men Edit & The Women Edit showcases alongside New & Noteworthy arrivals",
+      "Order tracking, Size Guide, Store Management links & THE SEENO LETTER newsletter signup",
+    ],
+    isFullPageCapture: true,
+  },
+  {
     id: "taskflow",
     title: "TaskFlow — Real-Time Workspace & Kanban SaaS",
     category: "Full-Stack SaaS Platform",
@@ -822,3 +846,55 @@ export const resumeDocument: ResumeDocumentData = {
       "Working as a Senior Full Stack Web Developer and Team Lead at Dorld Private Limited, leading development teams and building scalable, high-performance web applications. Responsible for end-to-end product development, system architecture, frontend and backend development, API integration, database optimization, and deployment. Actively leverage AI-powered coding tools to accelerate development, solve complex technical challenges, automate repetitive tasks, and deliver high-quality solutions in less time. Collaborate with cross-functional teams, mentor developers, make technical decisions, and ensure code quality, application performance, and timely project delivery.",
   },
 };
+
+/**
+ * Client Testimonials / Reviews
+ * Draft entries (`status: "draft"`) remain hidden from production builds automatically.
+ * Once Raja Mubashir approves his final quote and rating, update:
+ *   status: "approved",
+ *   ratingStatus: "confirmed",
+ */
+export const testimonials: TestimonialItem[] = [
+  {
+    id: "raja-mubashir-ma-store",
+    clientName: "Raja Mubashir",
+    storeName: "MA Store",
+    projectType: "Shopify Store Development",
+    projectLabel: "Shopify E-commerce Store",
+    websiteUrl: "https://ukcreationstudio.co.uk/",
+    photoUrl: "/images/clients/raja-mubashir.jpg",
+    proposedRating: 5,
+    ratingStatus: "pending",
+    status: "draft",
+    quote:
+      "Working with Shehzal was a great experience. He developed my Shopify store with a professional design and a smooth shopping experience. He understood my requirements and delivered a solution that matched my expectations. I appreciate his dedication, communication, and attention to detail.",
+  },
+  {
+    id: "ch-sunain-haider-seeno-wares",
+    clientName: "CH Sunain Haider",
+    storeName: "Seeno Wears",
+    projectType: "E-commerce Website Development",
+    projectLabel: "E-commerce Storefront",
+    websiteUrl: "https://seeno-wares-shopping-street.lovable.app/",
+    photoUrl: "/images/clients/ch-sunain-haider.jpg",
+    proposedRating: 5,
+    ratingStatus: "pending",
+    status: "draft",
+    quote:
+      "Working with Shehzal on my Seeno Wears e-commerce store was a great experience. He created a modern and user-friendly online shopping website with a professional design. I appreciate his effort, creativity, and dedication throughout the project.",
+  },
+  {
+    id: "ch-waseem-ijaz-restaurant",
+    clientName: "Ch Waseem Ijaz",
+    storeName: "Your Name Restaurant",
+    projectType: "Restaurant Website Development",
+    projectLabel: "Restaurant Website",
+    websiteUrl: "https://ws-fastfood.netlify.app/",
+    photoUrl: "/images/clients/ch-waseem-ijaz.jpg",
+    proposedRating: 5,
+    ratingStatus: "pending",
+    status: "draft",
+    quote:
+      "Shehzal did an excellent job developing the Your Name Restaurant website. The website has a modern design, smooth navigation, and a professional look that represents the restaurant well. I appreciate his creativity, hard work, and commitment to delivering a quality result.",
+  },
+];

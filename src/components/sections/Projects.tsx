@@ -158,7 +158,7 @@ export const Projects: React.FC = () => {
 
               <span className="font-mono text-[11px] text-[var(--text-muted)]">
                 {viewMode === "deck"
-                  ? "Scroll down to deal all 12 projects through the 3D deck"
+                  ? `Scroll down to deal all ${projects.length} projects through the 3D deck`
                   : "Hover previews or expand to inspect full captures"}
               </span>
             </div>

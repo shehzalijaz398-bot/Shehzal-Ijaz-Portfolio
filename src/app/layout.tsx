@@ -48,7 +48,8 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://shehzalijaz.dev";
+const SITE_URL =
+  process.env.NEXT_PUBLIC_SITE_URL || process.env.URL || "https://shehzalijaz.dev";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -86,6 +87,8 @@ export const metadata: Metadata = {
     "GitHub",
     "Cursor",
     "Google Antigravity",
+    "Shopify Storefront Development",
+    "Web Developer Portfolio",
   ],
   authors: [{ name: "Shehzal Ijaz", url: SITE_URL }],
   creator: "Shehzal Ijaz",

@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useState } from "react";
-import { motion } from "framer-motion";
+import React, { useRef, useState } from "react";
+import { motion, useScroll, useSpring, useTransform } from "framer-motion";
 import { Award, FileCheck2, Sparkles } from "lucide-react";
 import { internshipOffers } from "@/data/portfolio";
 import type { InternshipOfferItem } from "@/types";
@@ -12,11 +12,25 @@ import { OfferDocumentModal } from "@/components/sections/internships/OfferDocum
 
 export const Internships: React.FC = () => {
   const { tier, prefersReducedMotion } = usePerformanceTier();
-  const isFullMotion = tier === "full";
+  const isFullMotion = tier === "full" && !prefersReducedMotion;
   const [activeOffer, setActiveOffer] = useState<InternshipOfferItem | null>(null);
+
+  const sectionRef = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ["start end", "end start"],
+  });
+  const smoothScroll = useSpring(scrollYProgress, {
+    stiffness: 110,
+    damping: 24,
+    mass: 0.4,
+  });
+  const orbLeftY = useTransform(smoothScroll, [0, 1], [-42, 48]);
+  const orbRightY = useTransform(smoothScroll, [0, 1], [48, -42]);
 
   return (
     <section
+      ref={sectionRef}
       id="internships"
       aria-labelledby="internships-heading"
       className="relative overflow-x-clip border-t border-[var(--border-subtle)] bg-[var(--bg-page)] py-16 sm:py-24 lg:py-32 transition-colors duration-300"
@@ -33,12 +47,14 @@ export const Internships: React.FC = () => {
       />
 
       {/* Ambient Atmospheric Orbs (desktop only for clean low-device FPS) */}
-      <div
+      <motion.div
         aria-hidden="true"
+        style={isFullMotion ? { y: orbLeftY } : undefined}
         className="hidden md:block pointer-events-none absolute -top-24 left-1/4 h-[460px] w-[460px] rounded-full bg-[var(--accent-primary)]/9 blur-[140px] -z-10"
       />
-      <div
+      <motion.div
         aria-hidden="true"
+        style={isFullMotion ? { y: orbRightY } : undefined}
         className="hidden md:block pointer-events-none absolute bottom-12 right-1/5 h-[420px] w-[420px] rounded-full bg-sky-500/8 blur-[140px] -z-10"
       />
 

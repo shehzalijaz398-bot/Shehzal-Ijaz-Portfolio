@@ -10,6 +10,7 @@ import { Experience } from "@/components/sections/Experience";
 import { Internships } from "@/components/sections/Internships";
 import { Education } from "@/components/sections/Education";
 import { Resume } from "@/components/sections/Resume";
+import { Testimonials } from "@/components/sections/Testimonials";
 import { Contact } from "@/components/sections/Contact";
 import { CustomCursor } from "@/components/common/CustomCursor";
 import { PortraitBridgeProvider } from "@/components/providers/PortraitBridgeProvider";
@@ -30,7 +31,7 @@ const ENGINEERING_TICKER = [
 ] as const;
 
 const CAPABILITIES_TICKER = [
-  "12 Production Builds",
+  "13 Production Builds",
   "3D Interactive Showcases",
   "End-to-End Delivery",
   "Clean Modular Code",
@@ -93,7 +94,10 @@ export default function Home() {
           {/* 10. My Resume Section */}
           <Resume />
 
-          {/* 11. Contact Section */}
+          {/* 11. Client Testimonials (Draft gated in production) */}
+          <Testimonials />
+
+          {/* 12. Contact Section */}
           <Contact />
         </main>
 

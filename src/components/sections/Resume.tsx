@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useRef, useState } from "react";
-import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
+import { motion, useMotionValue, useScroll, useSpring, useTransform } from "framer-motion";
 import {
   ArrowUpRight,
   Briefcase,
@@ -27,6 +27,20 @@ export const Resume: React.FC = () => {
   const { tier, prefersReducedMotion } = usePerformanceTier();
   const isFullMotion = tier === "full" && !prefersReducedMotion;
   const [isViewerOpen, setIsViewerOpen] = useState(false);
+
+  const sectionRef = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ["start end", "end start"],
+  });
+  const smoothScroll = useSpring(scrollYProgress, {
+    stiffness: 110,
+    damping: 24,
+    mass: 0.4,
+  });
+  const orbLeftY = useTransform(smoothScroll, [0, 1], [-38, 46]);
+  const orbRightY = useTransform(smoothScroll, [0, 1], [46, -38]);
+  const previewParallaxY = useTransform(smoothScroll, [0, 0.5, 1], [22, 0, -18]);
 
   // Subtle 3D tilt for the original PDF document frame on desktop
   const previewCardRef = useRef<HTMLDivElement>(null);
@@ -55,6 +69,7 @@ export const Resume: React.FC = () => {
 
   return (
     <section
+      ref={sectionRef}
       id="resume"
       aria-labelledby="resume-heading"
       className="relative overflow-x-clip border-t border-[var(--border-subtle)] bg-[var(--bg-page)] py-16 sm:py-24 lg:py-32 transition-colors duration-300"
@@ -71,12 +86,14 @@ export const Resume: React.FC = () => {
       />
 
       {/* Ambient Atmospheric Orbs (desktop only for clean low-device FPS) */}
-      <div
+      <motion.div
         aria-hidden="true"
+        style={isFullMotion ? { y: orbLeftY } : undefined}
         className="hidden md:block pointer-events-none absolute top-16 left-1/5 h-[420px] w-[420px] rounded-full bg-[var(--accent-primary)]/9 blur-[140px] -z-10"
       />
-      <div
+      <motion.div
         aria-hidden="true"
+        style={isFullMotion ? { y: orbRightY } : undefined}
         className="hidden md:block pointer-events-none absolute bottom-12 right-1/5 h-[380px] w-[380px] rounded-full bg-[var(--accent-secondary)]/10 blur-[140px] -z-10"
       />
 
@@ -158,9 +175,9 @@ export const Resume: React.FC = () => {
 
                 {/* Experience & Education Two-Column Snapshot */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/70 p-4">
+                  <div className="group/sub rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/70 p-4 transition-all duration-300 hover:-translate-y-0.5 hover:border-[var(--accent-primary)]/40 hover:shadow-md">
                     <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-[0.14em] text-[var(--accent-primary)] mb-2">
-                      <Briefcase size={14} />
+                      <Briefcase size={14} className="transition-transform duration-300 group-hover/sub:scale-110" />
                       <span>Experience</span>
                     </div>
                     <p className="text-xs font-mono text-[var(--text-muted)]">
@@ -177,10 +194,10 @@ export const Resume: React.FC = () => {
                     </p>
                   </div>
 
-                  <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/70 p-4 flex flex-col justify-between">
+                  <div className="group/sub rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/70 p-4 flex flex-col justify-between transition-all duration-300 hover:-translate-y-0.5 hover:border-[var(--accent-primary)]/40 hover:shadow-md">
                     <div>
                       <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-[0.14em] text-[var(--accent-primary)] mb-2">
-                        <GraduationCap size={14} />
+                        <GraduationCap size={14} className="transition-transform duration-300 group-hover/sub:scale-110" />
                         <span>Education</span>
                       </div>
                       <p className="text-xs font-mono text-[var(--text-muted)]">
@@ -218,7 +235,7 @@ export const Resume: React.FC = () => {
                     {resumeDocument.skills.map((skill) => (
                       <span
                         key={skill}
-                        className="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)]"
+                        className="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--accent-primary)]/45 hover:bg-[var(--accent-primary)]/10"
                       >
                         {skill}
                       </span>
@@ -228,15 +245,15 @@ export const Resume: React.FC = () => {
 
                 {/* Contact Row */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2.5 pt-2 text-xs text-[var(--text-secondary)]">
-                  <div className="flex items-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/50 px-3 py-2">
+                  <div className="flex items-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/50 px-3 py-2 transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--accent-primary)]/40">
                     <Phone size={13} className="text-[var(--accent-primary)] shrink-0" />
                     <span className="truncate">{resumeDocument.contact.phone}</span>
                   </div>
-                  <div className="flex items-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/50 px-3 py-2">
+                  <div className="flex items-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/50 px-3 py-2 transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--accent-primary)]/40">
                     <Mail size={13} className="text-[var(--accent-primary)] shrink-0" />
                     <span className="truncate">{resumeDocument.contact.email}</span>
                   </div>
-                  <div className="flex items-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/50 px-3 py-2">
+                  <div className="flex items-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/50 px-3 py-2 transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--accent-primary)]/40">
                     <MapPin size={13} className="text-[var(--accent-primary)] shrink-0" />
                     <span className="truncate">{resumeDocument.contact.location}</span>
                   </div>
@@ -285,7 +302,11 @@ export const Resume: React.FC = () => {
               ease: SILK_EASE,
             }}
             className="lg:col-span-5 flex"
-            style={isFullMotion ? { perspective: 1000 } : undefined}
+            style={
+              isFullMotion
+                ? { perspective: 1000, y: previewParallaxY }
+                : undefined
+            }
           >
             <motion.div
               ref={previewCardRef}

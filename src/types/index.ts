@@ -127,6 +127,21 @@ export interface InternshipOfferItem {
   brandEmblem: "logicveda" | "craftclash" | "codealpha";
 }
 
+export interface TestimonialItem {
+  id: string;
+  clientName: string;
+  storeName: string;
+  projectType: string;
+  projectLabel: string;
+  websiteUrl: string;
+  photoUrl: string;
+  proposedRating: 1 | 2 | 3 | 4 | 5;
+  ratingStatus: "pending" | "confirmed";
+  /** Keep as "draft" until the client approves final feedback; switch to "approved" to publish in production. */
+  status: "draft" | "approved";
+  quote: string;
+}
+
 export interface ContactInfo {
   email: string;
   phone: string;

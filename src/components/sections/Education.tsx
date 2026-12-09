@@ -160,24 +160,33 @@ export const Education: React.FC = () => {
                 key={pillar.code}
                 initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
                 whileInView={{ opacity: 1, y: 0 }}
+                whileHover={isFullMotion ? { y: -4 } : undefined}
                 viewport={{ once: true, amount: 0.2 }}
                 transition={{
                   duration: isLite ? 0.34 : 0.48,
                   delay: isLite ? idx * 0.04 : idx * 0.07,
                   ease: SILK_EASE,
                 }}
-                className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/75 p-5 backdrop-blur-md transition-colors hover:border-[var(--border-strong)]"
+                className="group/pillar relative overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/80 p-5 backdrop-blur-md transition-all duration-300 hover:border-[var(--accent-primary)]/45 hover:shadow-[0_14px_34px_-16px_rgba(232,93,42,0.28)]"
               >
-                <div className="flex items-center justify-between">
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 -translate-x-[130%] skew-x-[-20deg] bg-gradient-to-r from-transparent via-white/[0.06] to-transparent transition-transform duration-700 ease-out group-hover/pillar:translate-x-[230%]"
+                />
+                <div className="relative z-10 flex items-center justify-between">
                   <span className="font-mono text-[11px] font-bold text-[var(--accent-primary)]">
                     {pillar.code}
                   </span>
-                  <Icon size={15} className="text-[var(--accent-secondary)]" aria-hidden="true" />
+                  <Icon
+                    size={16}
+                    className="text-[var(--accent-secondary)] transition-transform duration-300 group-hover/pillar:scale-110 group-hover/pillar:rotate-6"
+                    aria-hidden="true"
+                  />
                 </div>
-                <h4 className="mt-2.5 text-sm sm:text-base font-bold text-[var(--text-primary)]">
+                <h4 className="relative z-10 mt-2.5 text-sm sm:text-base font-bold text-[var(--text-primary)]">
                   {pillar.title}
                 </h4>
-                <p className="mt-1.5 text-xs leading-relaxed text-[var(--text-secondary)]">
+                <p className="relative z-10 mt-1.5 text-xs leading-relaxed text-[var(--text-secondary)]">
                   {pillar.note}
                 </p>
               </motion.div>

@@ -9,7 +9,8 @@ import {
   skillCategories,
 } from "@/data/portfolio";
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://shehzalijaz.dev";
+const SITE_URL =
+  process.env.NEXT_PUBLIC_SITE_URL || process.env.URL || "https://shehzalijaz.dev";
 
 /**
  * Emits comprehensive Schema.org JSON-LD (`Person`, `ProfilePage`, `WebSite`, `ItemList`)
